@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kho từ vựng - Quỳnh</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #f4f6f9; color: #1f2937; padding-bottom: 80px; }
+    .header { background: #fff; padding: 16px 16px 12px; position: sticky; top: 0; z-index: 10; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+    .title-row { display: flex; align-items: baseline; gap: 8px; }
+    .title-row h1 { margin: 0; font-size: 22px; font-weight: 700; }
+    .date { color: #6b7280; font-size: 13px; }
+    .stats-row { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+    .badge { background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 99px; font-size: 13px; font-weight: 600; }
+    .progress-wrap { flex: 1; }
+    .progress-text { font-size: 12px; color: #374151; margin-bottom: 4px; }
+    .progress-bar { height: 6px; background: #e5e7eb; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #10b981; width: 0%; transition: 0.3s; }
+    .search-box { width: 100%; padding: 10px 14px; border: 1.5px solid #cbd5e1; border-radius: 99px; font-size: 15px; outline: none; }
+    .search-box:focus { border-color: #3b82f6; }
+    .container { padding: 12px; }
+    .card { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .word-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .word-title { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; color: #111827; }
+    .speak-btn { background: #eff6ff; color: #2563eb; border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .ipa { color: #4b5563; font-size: 14px; margin-top: 4px; }
+    .type-tag { background: #f3f4f6; color: #4b5563; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+    .meaning { margin-top: 8px; font-size: 15px; font-weight: 600; color: #0f766e; }
+    .example { margin-top: 8px; padding: 8px 10px; background: #f8fafc; border-left: 3px solid #3b82f6; border-radius: 6px; font-size: 13.5px; line-height: 1.45; }
+    .example-vi { color: #4b5563; margin-top: 4px; }
+    .card-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid #f1f5f9; }
+    .check-btn { border: none; border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; background: #e5e7eb; color: #374151; }
+    .check-btn.done { background: #dcfce7; color: #15803d; }
+    .del-btn { background: none; border: none; color: #ef4444; font-size: 13px; cursor: pointer; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-around; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); z-index: 20; }
+    .nav-item { background: none; border: none; font-size: 12px; color: #6b7280; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 12px; border-radius: 10px; }
+    .nav-item.active { color: #2563eb; background: #eff6ff; font-weight: 600; }
+    .nav-icon { font-size: 18px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; }
+    .btn-primary { width: 100%; background: #2563eb; color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title-row">
+      <h1>Kho từ vựng</h1>
+      <span class="date" id="todayDate"></span>
+    </div>
+    <div class="stats-row">
+      <div class="badge" id="totalBadge">✓ 0 từ</div>
+      <div class="progress-wrap">
+        <div class="progress-text" id="progressText">Đã ôn: 0 / 0 (0%)</div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+    <input type="text" id="searchInput" class="search-box" placeholder="🔍 Tìm kiếm từ vựng..." />
+  </div>
+
+  <div class="container">
+    <!-- Tab: Danh sách từ -->
+    <div id="tab-list"></div>
+
+    <!-- Tab: Thêm từ mới -->
+    <div id="tab-add" class="hidden">
+      <div class="card">
+        <h3 style="margin-top:0">Thêm từ vựng mới</h3>
+        <div class="form-group"><label>Từ / Cụm từ tiếng Anh *</label><input id="inWord" placeholder="vd: nursing workload"></div>
+        <div class="form-group"><label>Phiên âm IPA</label><input id="inIpa" placeholder="vd: /ˈnɜːr.sɪŋ ˈwɜːrk.loʊd/"></div>
+        <div class="form-group"><label>Từ loại</label><input id="inType" placeholder="vd: cụm danh từ, động từ..."></div>
+        <div class="form-group"><label>Nghĩa tiếng Việt *</label><input id="inMeaning" placeholder="vd: khối lượng công việc điều dưỡng"></div>
+        <div class="form-group"><label>Ví dụ tiếng Anh</label><textarea id="inExEn" rows="2" placeholder="Câu ví dụ..."></textarea></div>
+        <div class="form-group"><label>Dịch ví dụ</label><textarea id="inExVi" rows="2" placeholder="Nghĩa câu ví dụ..."></textarea></div>
+        <button class="btn-primary" onclick="addWord()">Lưu vào kho từ vựng</button>
+      </div>
+    </div>
+
+    <!-- Tab: Tiến độ -->
+    <div id="tab-stats" class="hidden">
+      <div class="card" style="text-align:center">
+        <h3>Tiến độ học tập</h3>
+        <p id="statsDetail" style="font-size:16px; line-height:1.6"></p>
+        <button class="check-btn" onclick="resetReview()" style="margin-top:8px">Đặt lại trạng thái ôn hôm nay</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('review', this)"><span class="nav-icon">⇄</span>Ôn hôm nay</button>
+    <button class="nav-item" onclick="switchTab('all', this)"><span class="nav-icon">🗂</span>Kho từ vựng</button>
+    <button class="nav-item" onclick="switchTab('add', this)"><span class="nav-icon">＋</span>Thêm từ</button>
+    <button class="nav-item" onclick="switchTab('stats', this)"><span class="nav-icon">📊</span>Tiến độ</button>
+  </div>
+
+  <script>
+    const defaultWords = [
+      {
+        id: 1, word: "nursing workload", ipa: "/ˈnɜːr.sɪŋ ˈwɜːrk.loʊd/", type: "cụm danh từ",
+        meaning: "khối lượng công việc điều dưỡng",
+        exEn: "NAS is widely used to evaluate nursing workload in intensive care.",
+        exVi: "Thang điểm NAS được dùng rộng rãi để đánh giá khối lượng công việc điều dưỡng tại ICU.",
+        reviewed: false
+      },
+      {
+        id: 2, word: "acute cardiac care", ipa: "/əˈkjuːt ˈkɑːr.di.æk ker/", type: "cụm danh từ",
+        meaning: "chăm sóc tim mạch cấp",
+        exEn: "Care classification levels help organize acute cardiac care effectively.",
+        exVi: "Các mức độ phân loại chăm sóc giúp tổ chức chăm sóc tim mạch cấp hiệu quả.",
+        reviewed: false
+      },
+      {
+        id: 3, word: "workforce allocation", ipa: "/ˈwɜːrk.fɔːrs ˌæl.əˈkeɪ.ʃən/", type: "cụm danh từ",
+        meaning: "phân bổ nhân lực",
+        exEn: "Accurate scoring optimizes workforce allocation.",
+        exVi: "Chấm điểm chính xác giúp tối ưu hóa việc phân bổ nhân lực.",
+        reviewed: true
+      }
+    ];
+
+    let words = JSON.parse(localStorage.getItem('quynh_vocab_v1')) || defaultWords;
+    let currentView = 'all';
+
+    function save() { localStorage.setItem('quynh_vocab_v1', JSON.stringify(words)); }
+
+    function speak(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = 0.9;
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function updateHeader() {
+      const d = new Date();
+      document.getElementById('todayDate').textContent = d.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit' });
+      const total = words.length;
+      const done = words.filter(w => w.reviewed).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('totalBadge').textContent = `✓ ${total} từ`;
+      document.getElementById('progressText').textContent = `Đã ôn: ${done} / ${total} (${pct}%)`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+      document.getElementById('statsDetail').innerHTML = `Tổng số từ: <b>${total}</b><br>Đã ôn: <b>${done}</b><br>Chưa ôn: <b>${total - done}</b><br>Hoàn thành: <b>${pct}%</b>`;
+    }
+
+    function render() {
+      updateHeader();
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const listEl = document.getElementById('tab-list');
+      let filtered = words.filter(w =>
+        w.word.toLowerCase().includes(q) || w.meaning.toLowerCase().includes(q)
+      );
+      if (currentView === 'review') filtered = filtered.filter(w => !w.reviewed);
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="card" style="text-align:center;color:#6b7280">${currentView === 'review' ? '🎉 Bạn đã ôn hết từ hôm nay!' : 'Không tìm thấy từ vựng.'}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(w => `
+        <div class="card">
+          <div class="word-header">
+            <div>
+              <div class="word-title">
+                <button class="speak-btn" onclick="speak('${w.word.replace(/'/g, "\\'")}')">🔊</button>
+                <span>${w.word}</span>
+              </div>
+              <div class="ipa">${w.ipa || ''}</div>
+            </div>
+            ${w.type ? `<span class="type-tag">${w.type}</span>` : ''}
+          </div>
+          <div class="meaning">${w.meaning}</div>
+          ${w.exEn ? `
+            <div class="example">
+              <div style="display:flex;align-items:flex-start;gap:6px">
+                <button class="speak-btn" style="width:26px;height:26px;font-size:12px" onclick="speak('${w.exEn.replace(/'/g, "\\'")}')">🔊</button>
+                <span>${w.exEn}</span>
+              </div>
+              ${w.exVi ? `<div class="example-vi">→ ${w.exVi}</div>` : ''}
+            </div>` : ''}
+          <div class="card-actions">
+            <button class="check-btn ${w.reviewed ? 'done' : ''}" onclick="toggleReview(${w.id})">
+              ${w.reviewed ? '✓ Đã ôn' : 'Đánh dấu đã ôn'}
+            </button>
+            <button class="del-btn" onclick="deleteWord(${w.id})">Xóa</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleReview(id) {
+      const w = words.find(x => x.id === id);
+      if (w) { w.reviewed = !w.reviewed; save(); render(); }
+    }
+    function deleteWord(id) {
+      if (confirm('Xóa từ này khỏi kho?')) {
+        words = words.filter(x => x.id !== id); save(); render();
+      }
+    }
+    function addWord() {
+      const word = document.getElementById('inWord').value.trim();
+      const meaning = document.getElementById('inMeaning').value.trim();
+      if (!word || !meaning) return alert('Vui lòng nhập từ vựng và nghĩa!');
+      words.unshift({
+        id: Date.now(), word,
+        ipa: document.getElementById('inIpa').value.trim(),
+        type: document.getElementById('inType').value.trim(),
+        meaning,
+        exEn: document.getElementById('inExEn').value.trim(),
+        exVi: document.getElementById('inExVi').value.trim(),
+        reviewed: false
+      });
+      save();
+      ['inWord','inIpa','inType','inMeaning','inExEn','inExVi'].forEach(id => document.getElementById(id).value = '');
+      switchTab('all', document.querySelectorAll('.nav-item')[1]);
+    }
+    function resetReview() {
+      words.forEach(w => w.reviewed = false); save(); render();
+    }
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-list').classList.toggle('hidden', tab === 'add' || tab === 'stats');
+      document.getElementById('tab-add').classList.toggle('hidden', tab !== 'add');
+      document.getElementById('tab-stats').classList.toggle('hidden', tab !== 'stats');
+      if (tab === 'review' || tab === 'all') { currentView = tab; render(); }
+    }
+    document.getElementById('searchInput').addEventListener('input', render);
+    render();
+  </script>
+</body>
+</html>
